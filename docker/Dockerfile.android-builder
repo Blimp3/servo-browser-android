@@ -1,0 +1,59 @@
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    autoconf \
+    automake \
+    bison \
+    build-essential \
+    ca-certificates \
+    ccache \
+    clang \
+    cmake \
+    curl \
+    flex \
+    g++ \
+    git \
+    gperf \
+    libclang-dev \
+    libfreetype6-dev \
+    libharfbuzz-dev \
+    liblzma-dev \
+    libssl-dev \
+    libtool \
+    libunwind-dev \
+    lld \
+    llvm-dev \
+    m4 \
+    make \
+    nasm \
+    ninja-build \
+    perl \
+    pkg-config \
+    python3 \
+    python3-pip \
+    python3-venv \
+    rsync \
+    unzip \
+    yasm \
+    zip \
+    zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV ANDROID_NDK_VERSION=r29
+ENV ANDROID_NDK_ROOT=/opt/android-ndk-r29
+ENV ANDROID_NDK_HOME=/opt/android-ndk-r29
+RUN curl -fsSL "https://dl.google.com/android/repository/android-ndk-${ANDROID_NDK_VERSION}-linux.zip" -o /tmp/ndk.zip \
+    && unzip -q /tmp/ndk.zip -d /opt \
+    && rm -f /tmp/ndk.zip
+
+ENV RUSTUP_HOME=/opt/rustup
+ENV CARGO_HOME=/opt/cargo
+ENV PATH="/opt/cargo/bin:${ANDROID_NDK_ROOT}/toolchains/llvm/prebuilt/linux-x86_64/bin:${PATH}"
+
+RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.99.1 --profile minimal \
+    && rustup component add rust-src llvm-tools \
+    && rustup target add aarch64-linux-android
+
+WORKDIR /workspace

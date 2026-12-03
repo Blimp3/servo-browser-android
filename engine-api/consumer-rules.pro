@@ -1,0 +1,2 @@
+-keep interface org.heliumservo.api.** { *; }
+-keep class org.heliumservo.api.** { *; }

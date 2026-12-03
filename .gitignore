@@ -1,0 +1,20 @@
+# Local build outputs and secrets
+.gradle/
+**/build/
+local.properties
+*.iml
+.idea/
+.DS_Store
+*.keystore
+*.jks
+!app/debug.keystore
+.env
+.env.*
+rust/target/
+rust/servo-v0.8.0/
+libs/*.aar
+app/libs/*.aar
+engine-service/libs/*.aar
+engine-service/src/*/jniLibs/**/*.so
+servo-aar/build-*/
+verify-artifacts/

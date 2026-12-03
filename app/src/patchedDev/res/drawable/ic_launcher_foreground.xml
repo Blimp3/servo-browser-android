@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Patched Dev: Charcoal + Helium Blue emblem + bottom P-DEV bar -->
+    <path
+        android:pathData="M54,22 A24,24 0 1,0 54,70 A24,24 0 1,0 54,22 Z"
+        android:strokeColor="#BAC3FF"
+        android:strokeWidth="4" />
+    <path
+        android:pathData="M45,34 L45,58 M63,34 L63,58 M45,46 L63,46"
+        android:strokeColor="#BAC3FF"
+        android:strokeWidth="4.8"
+        android:strokeLineCap="round" />
+    <!-- Crisp geometric 'P' + '+' mark in bottom band -->
+    <path
+        android:pathData="M44,86 L44,77 L50,77 C52.5,77 52.5,82 50,82 L44,82 M58,81.5 L66,81.5 M62,77.5 L62,85.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

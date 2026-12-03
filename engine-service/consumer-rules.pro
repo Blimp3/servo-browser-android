@@ -1,0 +1,2 @@
+-keep class org.heliumservo.engine.NativeServoEngine { *; }
+-keep interface org.heliumservo.engine.NativeServoEngine$Callbacks { *; }
