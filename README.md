@@ -24,3 +24,24 @@ Native Android browser in Kotlin and Jetpack Compose powered by the Servo engine
 ## Verification
 
 Run `scripts/verify-all.sh` after building all three APKs to check DEX symbols (`apkanalyzer`), multi-process isolation, 0Hz idle vsync behavior, live HTTP/WebSocket blocking, scroll frame stats, and engine `SIGKILL` recovery on a connected `arm64-v8a` device.
+
+## License
+
+The code of this repository is under the GNU General Public License, version 3 (`GPL-3.0-only`). The text is in `LICENSE`.
+
+Parts from other projects keep their own license:
+
+| Part | Source | License |
+| --- | --- | --- |
+| Engine | `servo/servo` `v0.8.0` | MPL-2.0 |
+| `patches/` | Changes to Servo source files | MPL-2.0 |
+| Request blocking | `brave/adblock-rust` | MPL-2.0 |
+| `resources.json` | Scriptlets and redirect resources of uBlock Origin | GPL-3.0 |
+| `ublock-*.txt`, `adguard-spyware-url.txt` | `uBlockOrigin/uAssets` | GPL-3.0 |
+| `adguard-cookies.txt`, `adguard-generic.txt`, `adguard-mobile.txt` | `AdguardTeam/AdguardFilters` | GPL-3.0 |
+| `easylist*.txt`, `easyprivacy.txt`, `fanboy-cookiemonster.txt` | EasyList | GPL-3.0 or CC BY-SA 3.0 |
+| `helium-*.txt` | `imputnet/helium-services` | AGPL-3.0 |
+| `urlhaus-1.txt` | `malware-filter/urlhaus-filter` | CC0-1.0 and MIT |
+| `plowe-0.txt` | Peter Lowe's list | McRae GPL, no commercial use |
+
+The files in `engine-service/src/main/assets/helium-filters/` are unmodified copies from `imputnet/helium-filters`. `manifest.json` holds their SHA-256 digests.
