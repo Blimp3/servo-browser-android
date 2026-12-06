@@ -1,9 +1,9 @@
--keep class org.heliumservo.api.** { *; }
--keep interface org.heliumservo.api.** { *; }
--keep class org.heliumservo.engine.NativeServoEngine { *; }
--keep interface org.heliumservo.engine.NativeServoEngine$Callbacks { *; }
--keep class org.heliumservo.engine.NormalEngineService { *; }
--keep class org.heliumservo.engine.PrivateEngineService { *; }
+-keep class org.servobrowser.api.** { *; }
+-keep interface org.servobrowser.api.** { *; }
+-keep class org.servobrowser.engine.NativeServoEngine { *; }
+-keep interface org.servobrowser.engine.NativeServoEngine$Callbacks { *; }
+-keep class org.servobrowser.engine.NormalEngineService { *; }
+-keep class org.servobrowser.engine.PrivateEngineService { *; }
 
 # Strip all debug logging in release builds.
 -assumenosideeffects class android.util.Log {

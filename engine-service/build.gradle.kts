@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "org.heliumservo.engine"
+    namespace = "org.servobrowser.engine"
     compileSdk = 37
 
     defaultConfig {
@@ -35,6 +35,6 @@ kotlin {
 
 dependencies {
     api(project(":engine-api"))
-    "unpatchedImplementation"(files("libs/helium-servo-unpatched.aar"))
-    "patchedImplementation"(files("libs/helium-servo-patched.aar"))
+    "unpatchedImplementation"(files("libs/servo-browser-unpatched.aar"))
+    "patchedImplementation"(files("libs/servo-browser-patched.aar"))
 }

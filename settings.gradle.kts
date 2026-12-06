@@ -14,7 +14,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "HeliumServoBrowser"
+rootProject.name = "ServoBrowser"
 
 include(":engine-api")
 include(":engine-service")

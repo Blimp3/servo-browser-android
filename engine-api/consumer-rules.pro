@@ -1,2 +1,2 @@
--keep interface org.heliumservo.api.** { *; }
--keep class org.heliumservo.api.** { *; }
+-keep interface org.servobrowser.api.** { *; }
+-keep class org.servobrowser.api.** { *; }

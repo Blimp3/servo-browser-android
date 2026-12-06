@@ -1,4 +1,4 @@
-# Helium Servo Browser
+# Servo Browser
 
 Native Android browser in Kotlin and Jetpack Compose powered by the Servo engine (`v0.8.0`). No Android WebView or Chromium fallback is used.
 
@@ -12,9 +12,9 @@ Native Android browser in Kotlin and Jetpack Compose powered by the Servo engine
 
 ## Build variants
 
-- `unpatchedDev`: imports `engine-service/libs/helium-servo-unpatched.aar` (unmodified crates.io `servo = "=0.8.0"`) with local `dev` diagnostics and telemetry.
-- `patchedDev`: imports `engine-service/libs/helium-servo-patched.aar` (`servo/servo` `v0.8.0` plus `patches/servo-v0.8.0-helium.patch` adding full `WebView::stop()` and synchronous `document-start` cosmetic/scriptlet injection) with local `dev` diagnostics and telemetry.
-- `patchedRelease`: production release APK built from `helium-servo-patched.aar` with R8 minification, zero telemetry classes, and zero outbound cold-start network requests.
+- `unpatchedDev`: imports `engine-service/libs/servo-browser-unpatched.aar` (unmodified crates.io `servo = "=0.8.0"`) with local `dev` diagnostics and telemetry.
+- `patchedDev`: imports `engine-service/libs/servo-browser-patched.aar` (`servo/servo` `v0.8.0` plus `patches/servo-v0.8.0-browser.patch` adding full `WebView::stop()` and synchronous `document-start` cosmetic/scriptlet injection) with local `dev` diagnostics and telemetry.
+- `patchedRelease`: production release APK built from `servo-browser-patched.aar` with R8 minification, zero telemetry classes, and zero outbound cold-start network requests.
 
 ## Known upstream Servo v0.8.0 Android limits
 

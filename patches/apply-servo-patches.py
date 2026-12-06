@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply the two Helium Servo v0.8.0 upstream patches idempotently."""
+"""Apply the two Servo v0.8.0 patches of Servo Browser idempotently."""
 import pathlib
 import sys
 
@@ -233,7 +233,7 @@ pub(crate) fn load_script(head: &HTMLHeadElement, cx: &mut JSContext) {
         _ = global_scope.evaluate_js_on_global(
             cx,
             script_src.into(),
-            "helium-document-start.js",
+            "servo-browser-document-start.js",
             None,
             None,
         );

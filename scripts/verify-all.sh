@@ -67,7 +67,7 @@ verify_dev_apk() {
   "${ADB}" install -r "${APK}"
   "${ADB}" logcat -c
   "${ADB}" shell am force-stop "${PKG}"
-  "${ADB}" shell am start -W -n "${PKG}/org.heliumservo.browser.MainActivity"
+  "${ADB}" shell am start -W -n "${PKG}/org.servobrowser.browser.MainActivity"
   sleep 4
 
   # Verify two-process separation: main UI process + :engine_normal process.
@@ -75,16 +75,16 @@ verify_dev_apk() {
   cat "${OUT_DIR}/${LABEL}.procs.txt"
 
   # Cold-start idle vsync check (wait 4s with no interaction, compare vsync counts).
-  "${ADB}" shell am broadcast -a org.heliumservo.DEV_DUMP_METRICS
+  "${ADB}" shell am broadcast -a org.servobrowser.DEV_DUMP_METRICS
   sleep 1
   "${ADB}" exec-out run-as "${PKG}" cat cache/dev_metrics_latest.json > "${OUT_DIR}/${LABEL}.cold_idle_1.json" || true
   sleep 3
-  "${ADB}" shell am broadcast -a org.heliumservo.DEV_DUMP_METRICS
+  "${ADB}" shell am broadcast -a org.servobrowser.DEV_DUMP_METRICS
   sleep 1
   "${ADB}" exec-out run-as "${PKG}" cat cache/dev_metrics_latest.json > "${OUT_DIR}/${LABEL}.cold_idle_2.json" || true
 
   # Open local verification fixture via VIEW intent.
-  "${ADB}" shell am start -a android.intent.action.VIEW -d "http://127.0.0.1:18765/" -n "${PKG}/org.heliumservo.browser.MainActivity"
+  "${ADB}" shell am start -a android.intent.action.VIEW -d "http://127.0.0.1:18765/" -n "${PKG}/org.servobrowser.browser.MainActivity"
   sleep 5
 
   # Perform active touch scrolls to verify GPU frame presentation + 60Hz/120Hz responsiveness.
@@ -97,7 +97,7 @@ verify_dev_apk() {
   "${ADB}" shell dumpsys gfxinfo "${PKG}" framestats > "${OUT_DIR}/${LABEL}.gfxinfo.txt" || true
 
   # Dump metrics after live page + HTTP/WS tracker checks + scroll.
-  "${ADB}" shell am broadcast -a org.heliumservo.DEV_DUMP_METRICS
+  "${ADB}" shell am broadcast -a org.servobrowser.DEV_DUMP_METRICS
   sleep 1
   "${ADB}" exec-out run-as "${PKG}" cat cache/dev_metrics_latest.json > "${OUT_DIR}/${LABEL}.after_load.json" || true
   cat "${OUT_DIR}/${LABEL}.after_load.json"
@@ -118,17 +118,17 @@ verify_dev_apk() {
   fi
 }
 
-verify_dev_apk "org.heliumservo.browser.unpatched.dev" "${REPO_ROOT}/app/build/outputs/apk/unpatched/dev/app-unpatched-dev.apk" "unpatched-dev"
-verify_dev_apk "org.heliumservo.browser.dev" "${REPO_ROOT}/app/build/outputs/apk/patched/dev/app-patched-dev.apk" "patched-dev"
+verify_dev_apk "org.servobrowser.browser.unpatched.dev" "${REPO_ROOT}/app/build/outputs/apk/unpatched/dev/app-unpatched-dev.apk" "unpatched-dev"
+verify_dev_apk "org.servobrowser.browser.dev" "${REPO_ROOT}/app/build/outputs/apk/patched/dev/app-patched-dev.apk" "patched-dev"
 
-echo "--- Testing patched-release (org.heliumservo.browser) ---"
+echo "--- Testing patched-release (org.servobrowser.browser) ---"
 "${ADB}" install -r "${REPO_ROOT}/app/build/outputs/apk/patched/release/app-patched-release.apk"
-"${ADB}" shell am force-stop org.heliumservo.browser
-"${ADB}" shell am start -W -n org.heliumservo.browser/org.heliumservo.browser.MainActivity
+"${ADB}" shell am force-stop org.servobrowser.browser
+"${ADB}" shell am start -W -n org.servobrowser.browser/org.servobrowser.browser.MainActivity
 sleep 3
-"${ADB}" shell ps -A -o PID,NAME | grep "org.heliumservo.browser" | grep -v ".dev" > "${OUT_DIR}/patched-release.procs.txt" || true
+"${ADB}" shell ps -A -o PID,NAME | grep "org.servobrowser.browser" | grep -v ".dev" > "${OUT_DIR}/patched-release.procs.txt" || true
 cat "${OUT_DIR}/patched-release.procs.txt"
-"${ADB}" shell am start -a android.intent.action.VIEW -d "http://127.0.0.1:18765/" -n org.heliumservo.browser/org.heliumservo.browser.MainActivity
+"${ADB}" shell am start -a android.intent.action.VIEW -d "http://127.0.0.1:18765/" -n org.servobrowser.browser/org.servobrowser.browser.MainActivity
 sleep 4
 "${ADB}" exec-out screencap -p > "${OUT_DIR}/patched-release-screen.png"
 echo "ALL VERIFICATION STEPS COMPLETED. Artifacts in ${OUT_DIR}"

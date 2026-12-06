@@ -8,13 +8,13 @@ REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SDK_ROOT="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
 ANDROID_JAR="${SDK_ROOT}/platforms/android-37.2/android.jar"
 STAGE_DIR="${REPO_ROOT}/servo-aar/build-${VARIANT}"
-OUT_AAR="${REPO_ROOT}/engine-service/libs/helium-servo-${VARIANT}.aar"
+OUT_AAR="${REPO_ROOT}/engine-service/libs/servo-browser-${VARIANT}.aar"
 
 if [[ ! -f "${ANDROID_JAR}" ]]; then
   echo "Missing ${ANDROID_JAR}" >&2
   exit 1
 fi
-if [[ ! -f "${SO_DIR}/libhelium_servo.so" || ! -f "${SO_DIR}/libc++_shared.so" ]]; then
+if [[ ! -f "${SO_DIR}/libservo_browser.so" || ! -f "${SO_DIR}/libc++_shared.so" ]]; then
   echo "Missing native .so binaries in ${SO_DIR}" >&2
   exit 1
 fi
@@ -28,14 +28,14 @@ mkdir -p "${STAGE_DIR}/classes" \
 javac --release 17 \
   -cp "${ANDROID_JAR}" \
   -d "${STAGE_DIR}/classes" \
-  "${REPO_ROOT}/servo-aar/src/org/heliumservo/engine/NativeServoEngine.java"
+  "${REPO_ROOT}/servo-aar/src/org/servobrowser/engine/NativeServoEngine.java"
 
 jar cf "${STAGE_DIR}/aar/classes.jar" -C "${STAGE_DIR}/classes" .
 
 cat > "${STAGE_DIR}/aar/AndroidManifest.xml" <<EOF
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.heliumservo.engine.aar.${VARIANT}">
+    package="org.servobrowser.engine.aar.${VARIANT}">
     <uses-sdk android:minSdkVersion="29" />
 </manifest>
 EOF
@@ -50,7 +50,7 @@ EOF
 
 : > "${STAGE_DIR}/aar/R.txt"
 
-cp -f "${SO_DIR}/libhelium_servo.so" "${STAGE_DIR}/aar/jni/arm64-v8a/libhelium_servo.so"
+cp -f "${SO_DIR}/libservo_browser.so" "${STAGE_DIR}/aar/jni/arm64-v8a/libservo_browser.so"
 cp -f "${SO_DIR}/libc++_shared.so" "${STAGE_DIR}/aar/jni/arm64-v8a/libc++_shared.so"
 
 rm -f "${OUT_AAR}"

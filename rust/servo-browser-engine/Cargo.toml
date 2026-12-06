@@ -1,0 +1,36 @@
+[package]
+name = "servo-browser-engine"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+name = "servo_browser"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+patched-servo = []
+
+[dependencies]
+adblock = { version = "0.13.6", default-features = false, features = ["embedded-domain-resolver"] }
+android_logger = "0.15"
+base64 = "0.22"
+dpi = "0.1"
+euclid = "0.22"
+http = "1.4"
+jni = "0.22"
+log = "0.4.32"
+raw-window-handle = "0.6"
+rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "logging", "std", "tls12"] }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0"
+servo = { version = "=0.8.0", default-features = false, features = ["baked-in-resources", "bundled", "js_jit", "webgl", "subtlecrypto", "brotli-compression-stream"] }
+servo-allocator = { version = "=0.8.0", features = ["use-jemalloc"] }
+url = "2.5"
+
+[profile.release]
+opt-level = 2
+lto = false
+debug = false
+strip = "symbols"
+panic = "abort"

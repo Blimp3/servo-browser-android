@@ -22,7 +22,7 @@ HTML_PAGE = """<!doctype html>
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Helium Servo Verification Page</title>
+  <title>Servo Browser Verification Page</title>
   <style>
     body { font-family: sans-serif; margin: 0; padding: 16px; background: #1a1c1c; color: #e3e2e2; }
     .card { padding: 18px; margin: 12px 0; border-radius: 8px; background: #242626; border: 1px solid #464747; }
@@ -30,7 +30,7 @@ HTML_PAGE = """<!doctype html>
   </style>
 </head>
 <body>
-  <h1>Helium Servo Live Fixture</h1>
+  <h1>Servo Browser Live Fixture</h1>
   <div id="status">running checks...</div>
   <div class="ad-banner adsbox pub_300x250" id="cosmetic-ad">COSMETIC_AD_ELEMENT</div>
   <div id="scroll-container"></div>

@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "org.heliumservo.api"
+    namespace = "org.servobrowser.api"
     compileSdk = 37
 
     defaultConfig {

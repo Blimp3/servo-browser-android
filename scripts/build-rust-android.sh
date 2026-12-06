@@ -7,7 +7,7 @@ if [[ "${VARIANT}" != "unpatched" && "${VARIANT}" != "patched" ]]; then
   exit 1
 fi
 
-BUILD_ROOT="${HOME}/helium-servo-build"
+BUILD_ROOT="${HOME}/servo-browser-build"
 TARGET_DIR="${BUILD_ROOT}/target-shared"
 OUT_DIR="${BUILD_ROOT}/out/${VARIANT}"
 mkdir -p "${TARGET_DIR}" "${OUT_DIR}" "${BUILD_ROOT}/cache/cargo" "${BUILD_ROOT}/cache/ccache" "${BUILD_ROOT}/tmp"
@@ -42,7 +42,7 @@ else
   EXTRA_CARGO_FLAGS="--features patched-servo"
 fi
 
-sudo docker "${DOCKER_ARGS[@]}" helium-servo-builder:r29 bash -euo pipefail -c '
+sudo docker "${DOCKER_ARGS[@]}" servo-browser-builder:r29 bash -euo pipefail -c '
   LLVM_TOOLCHAIN="/opt/android-ndk-r29/toolchains/llvm/prebuilt/linux-x86_64"
   LLVM_BIN="${LLVM_TOOLCHAIN}/bin"
   export PATH="${LLVM_BIN}:${PATH}"
@@ -81,11 +81,11 @@ WRAP
   cd "'"${MANIFEST_DIR}"'"
   cargo build --release --target aarch64-linux-android '"${EXTRA_CARGO_FLAGS}"'
 
-  SO_SRC="${CARGO_TARGET_DIR}/aarch64-linux-android/release/libhelium_servo.so"
+  SO_SRC="${CARGO_TARGET_DIR}/aarch64-linux-android/release/libservo_browser.so"
   CPPSHARED_SRC="${LLVM_TOOLCHAIN}/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so"
-  cp -f "${SO_SRC}" "/workspace/out/'"${VARIANT}"'/libhelium_servo.so"
+  cp -f "${SO_SRC}" "/workspace/out/'"${VARIANT}"'/libservo_browser.so"
   cp -f "${CPPSHARED_SRC}" "/workspace/out/'"${VARIANT}"'/libc++_shared.so"
   "${LLVM_BIN}/llvm-strip" --strip-unneeded "/workspace/out/'"${VARIANT}"'/libc++_shared.so" || true
   ls -lh "/workspace/out/'"${VARIANT}"'/"
-  "${LLVM_BIN}/llvm-readelf" -l "/workspace/out/'"${VARIANT}"'/libhelium_servo.so" | grep LOAD
+  "${LLVM_BIN}/llvm-readelf" -l "/workspace/out/'"${VARIANT}"'/libservo_browser.so" | grep LOAD
 '

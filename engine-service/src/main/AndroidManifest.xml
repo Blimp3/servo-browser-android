@@ -2,11 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <service
-            android:name="org.heliumservo.engine.NormalEngineService"
+            android:name="org.servobrowser.engine.NormalEngineService"
             android:exported="false"
             android:process=":engine_normal" />
         <service
-            android:name="org.heliumservo.engine.PrivateEngineService"
+            android:name="org.servobrowser.engine.PrivateEngineService"
             android:exported="false"
             android:process=":engine_private" />
     </application>

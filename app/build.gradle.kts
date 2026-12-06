@@ -4,12 +4,12 @@ plugins {
 }
 
 android {
-    namespace = "org.heliumservo.browser"
+    namespace = "org.servobrowser.browser"
     compileSdk = 37
     testBuildType = "dev"
 
     defaultConfig {
-        applicationId = "org.heliumservo.browser"
+        applicationId = "org.servobrowser.browser"
         minSdk = 29
         targetSdk = 37
         versionCode = 1
@@ -33,12 +33,12 @@ android {
             applicationIdSuffix = ".unpatched"
             versionNameSuffix = "-unpatched"
             buildConfigField("String", "ENGINE_FLAVOR", "\"unpatched\"")
-            manifestPlaceholders["appLabel"] = "Helium Servo Unpatched"
+            manifestPlaceholders["appLabel"] = "Servo Browser Unpatched"
         }
         create("patched") {
             dimension = "engine"
             buildConfigField("String", "ENGINE_FLAVOR", "\"patched\"")
-            manifestPlaceholders["appLabel"] = "Helium Servo"
+            manifestPlaceholders["appLabel"] = "Servo Browser"
         }
     }
 
@@ -85,10 +85,10 @@ android {
 androidComponents {
     onVariants { variant ->
         val label = when (variant.name) {
-            "unpatchedDev" -> "Helium Servo (Unpatched Dev)"
-            "patchedDev" -> "Helium Servo (Patched Dev)"
-            "unpatchedRelease" -> "Helium Servo (Unpatched)"
-            else -> "Helium Servo"
+            "unpatchedDev" -> "Servo Browser (Unpatched Dev)"
+            "patchedDev" -> "Servo Browser (Patched Dev)"
+            "unpatchedRelease" -> "Servo Browser (Unpatched)"
+            else -> "Servo Browser"
         }
         variant.manifestPlaceholders.put("appLabel", label)
     }
