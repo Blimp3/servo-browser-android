@@ -4,14 +4,9 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Clean geometric Helium H + orbital ring (Stable Release) -->
+    <!-- Globe emblem: ring, meridian, equator, two latitudes (Stable Release) -->
     <path
-        android:pathData="M54,24 A30,30 0 1,0 54,84 A30,30 0 1,0 54,24 Z"
+        android:pathData="M54,24 A30,30 0 1,0 54,84 A30,30 0 1,0 54,24 Z M54,24 A13,30 0 1,0 54,84 A13,30 0 1,0 54,24 Z M24,54 L84,54 M29.5,37 Q54,45 78.5,37 M29.5,71 Q54,63 78.5,71"
         android:strokeColor="#FFFFFF"
-        android:strokeWidth="4.5" />
-    <path
-        android:pathData="M43,39 L43,69 M65,39 L65,69 M43,54 L65,54"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="5.5"
-        android:strokeLineCap="round" />
+        android:strokeWidth="4" />
 </vector>

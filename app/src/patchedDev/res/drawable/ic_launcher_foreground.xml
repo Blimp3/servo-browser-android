@@ -4,16 +4,11 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Patched Dev: Charcoal + Helium Blue emblem + bottom P-DEV bar -->
+    <!-- Patched Dev: Charcoal + blue globe emblem + bottom P-DEV bar -->
     <path
-        android:pathData="M54,22 A24,24 0 1,0 54,70 A24,24 0 1,0 54,22 Z"
+        android:pathData="M54,22 A24,24 0 1,0 54,70 A24,24 0 1,0 54,22 Z M54,22 A10.4,24 0 1,0 54,70 A10.4,24 0 1,0 54,22 Z M30,46 L78,46 M34.4,32.4 Q54,38.8 73.6,32.4 M34.4,59.6 Q54,53.2 73.6,59.6"
         android:strokeColor="#BAC3FF"
-        android:strokeWidth="4" />
-    <path
-        android:pathData="M45,34 L45,58 M63,34 L63,58 M45,46 L63,46"
-        android:strokeColor="#BAC3FF"
-        android:strokeWidth="4.8"
-        android:strokeLineCap="round" />
+        android:strokeWidth="3.2" />
     <!-- Crisp geometric 'P' + '+' mark in bottom band -->
     <path
         android:pathData="M44,86 L44,77 L50,77 C52.5,77 52.5,82 50,82 L44,82 M58,81.5 L66,81.5 M62,77.5 L62,85.5"
