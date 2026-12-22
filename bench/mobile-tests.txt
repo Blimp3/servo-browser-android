@@ -1,0 +1,35 @@
+# Directories of the Web Platform Tests that cover what a phone browser does
+# differently from a desktop one.
+
+# Touch and pointer input
+touch-events
+pointerevents
+
+# Viewport, zoom and screen
+visual-viewport
+viewport
+css/css-viewport
+css/css-device-adapt
+css/css-env
+css/mediaqueries
+css/cssom-view
+screen-orientation
+virtual-keyboard
+
+# Scrolling
+css/css-scroll-snap
+css/css-scroll-anchoring
+css/css-overscroll-behavior
+dom/events/scrolling
+
+# Visibility and layout observers
+intersection-observer
+resize-observer
+page-visibility
+
+# Device
+device-memory
+vibration
+
+# Mobile web compatibility
+compat
