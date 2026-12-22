@@ -25,6 +25,10 @@ Native Android browser in Kotlin and Jetpack Compose powered by the Servo engine
 
 Run `scripts/verify-all.sh` after building all three APKs to check DEX symbols (`apkanalyzer`), multi-process isolation, 0Hz idle vsync behavior, live HTTP/WebSocket blocking, scroll frame stats, and engine `SIGKILL` recovery on a connected `arm64-v8a` device.
 
+## Mobile baseline
+
+[Mobile baseline](docs/mobile-baseline.md) has the results of the mobile Web Platform Tests, the count of unsafe code and the frame times at 60 Hz and 120 Hz on a Galaxy A53 5G. The harness is in [`bench/`](bench/README.md).
+
 ## License
 
 The code of this repository is under the GNU General Public License, version 3 (`GPL-3.0-only`). The text is in `LICENSE`.
