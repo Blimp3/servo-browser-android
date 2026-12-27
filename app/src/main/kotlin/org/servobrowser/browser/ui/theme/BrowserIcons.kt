@@ -102,6 +102,22 @@ object BrowserIcons {
         }
     }
 
+    val Document: ImageVector by lazy {
+        icon("Document") {
+            path(stroke = stroke, strokeLineWidth = 1.8f, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(14f, 4f)
+                lineTo(6f, 4f)
+                lineTo(6f, 20f)
+                lineTo(18f, 20f)
+                lineTo(18f, 8f)
+                close()
+                moveTo(14f, 4f)
+                lineTo(14f, 8f)
+                lineTo(18f, 8f)
+            }
+        }
+    }
+
     val Trash: ImageVector by lazy {
         icon("Trash") {
             path(stroke = stroke, strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {

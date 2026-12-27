@@ -58,6 +58,13 @@ struct TabEntry {
     webview: WebView,
     user_content_manager: Rc<UserContentManager>,
     current_url: Rc<RefCell<String>>,
+    first_document: Rc<RefCell<FirstDocument>>,
+}
+
+/// Servo drops a load for a tab that has no document yet, so the address waits for the first one.
+enum FirstDocument {
+    Expected { next: Option<Url> },
+    Shown,
 }
 
 struct TabDelegate {
@@ -68,6 +75,7 @@ struct TabDelegate {
     needs_paint: Rc<Cell<bool>>,
     active_tab_id: Rc<Cell<i64>>,
     pending_ime_control: Rc<RefCell<Option<servo::EmbedderControlId>>>,
+    first_document: Rc<RefCell<FirstDocument>>,
     is_patched_build: bool,
 }
 
@@ -111,11 +119,15 @@ impl WebViewDelegate for TabDelegate {
         self.callbacks.on_load_status_changed(self.tab_id, code);
     }
 
-    fn notify_history_changed(&self, _webview: WebView, entries: Vec<Url>, current: usize) {
+    fn notify_history_changed(&self, webview: WebView, entries: Vec<Url>, current: usize) {
         let can_back = current > 0;
         let can_forward = current + 1 < entries.len();
         self.callbacks
             .on_history_changed(self.tab_id, can_back, can_forward);
+        let before = self.first_document.replace(FirstDocument::Shown);
+        if let FirstDocument::Expected { next: Some(url) } = before {
+            webview.load(url);
+        }
     }
 
     fn notify_new_frame_ready(&self, _webview: WebView) {
@@ -274,6 +286,7 @@ impl BrowserEngine {
 
         let mut prefs = Preferences::default();
         prefs.dom_webgpu_enabled = false;
+        prefs.dom_webgl2_enabled = true;
         prefs.network_http_cache_disabled = temporary_storage;
 
         let waker = Box::new(WakeBridge {
@@ -387,6 +400,7 @@ impl BrowserEngine {
         let parsed = Url::parse(initial_url)
             .unwrap_or_else(|_| Url::parse("about:blank").expect("valid about:blank"));
         let current_url = Rc::new(RefCell::new(parsed.as_str().to_owned()));
+        let first_document = Rc::new(RefCell::new(FirstDocument::Expected { next: None }));
         let ucm = Rc::new(UserContentManager::new(&self.servo));
 
         // Add lightweight baseline anti-ping bootstrap script for unpatched variant.
@@ -405,6 +419,7 @@ impl BrowserEngine {
             needs_paint: self.needs_paint.clone(),
             active_tab_id: self.active_tab_id.clone(),
             pending_ime_control: self.pending_ime_control.clone(),
+            first_document: first_document.clone(),
             is_patched_build: cfg!(feature = "patched-servo"),
         });
 
@@ -439,6 +454,7 @@ impl BrowserEngine {
                 webview,
                 user_content_manager: ucm,
                 current_url,
+                first_document,
             },
         );
         METRICS.tabs_created.fetch_add(1, Ordering::Relaxed);
@@ -484,7 +500,15 @@ impl BrowserEngine {
             warn!("Ignored invalid URL: {raw_url}");
             return;
         };
+        if let Some((_, initial)) = self.pending_tabs.iter_mut().find(|(id, _)| *id == tab_id) {
+            *initial = url.into();
+            return;
+        }
         if let Some(entry) = self.tabs.get(&tab_id) {
+            if let FirstDocument::Expected { next } = &mut *entry.first_document.borrow_mut() {
+                *next = Some(url);
+                return;
+            }
             entry.webview.load(url);
             self.servo.spin_event_loop();
         }

@@ -229,6 +229,7 @@ fun LibraryAndMenuSheet(
     onClearHistory: () -> Unit,
     onOpenUrl: (String) -> Unit,
     onNewPrivateTab: () -> Unit,
+    onOpenFile: () -> Unit,
     onToggleFullscreen: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenDevHud: () -> Unit,
@@ -263,6 +264,18 @@ fun LibraryAndMenuSheet(
                 ) {
                     Icon(
                         imageVector = BrowserIcons.Add,
+                        contentDescription = null,
+                        tint = palette.inkPrimary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+                ActionTile(
+                    label = "Open file",
+                    modifier = Modifier.weight(1f),
+                    onClick = onOpenFile,
+                ) {
+                    Icon(
+                        imageVector = BrowserIcons.Document,
                         contentDescription = null,
                         tint = palette.inkPrimary,
                         modifier = Modifier.size(18.dp),

@@ -102,6 +102,20 @@ verify_dev_apk() {
   "${ADB}" exec-out run-as "${PKG}" cat cache/dev_metrics_latest.json > "${OUT_DIR}/${LABEL}.after_load.json" || true
   cat "${OUT_DIR}/${LABEL}.after_load.json"
 
+  # C++ as WebAssembly with GLSL in WebGL 2: the page reads its own pixels back and reports to the fixture server.
+  # The unpatched engine refuses the integer texture of the page.
+  # The page opens from a cold start, where an address can reach the engine before its first document exists.
+  if [[ "${LABEL}" == patched-* ]]; then
+    "${ADB}" shell am force-stop "${PKG}"
+    "${ADB}" shell am start -a android.intent.action.VIEW -d "http://127.0.0.1:18765/webgl2?${LABEL}" -n "${PKG}/org.servobrowser.browser.MainActivity"
+    sleep 10
+    curl -s http://127.0.0.1:18765/events > "${OUT_DIR}/${LABEL}.webgl2_events.json"
+    if ! grep -qF "\"/webgl2-pass?${LABEL}\"" "${OUT_DIR}/${LABEL}.webgl2_events.json"; then
+      echo "WebGL 2 check failed (${LABEL})" >&2
+      return 1
+    fi
+  fi
+
   # Chaos check: kill :engine_normal process and verify UI process survives & respawns engine.
   local UI_PID_BEFORE
   UI_PID_BEFORE="$("${ADB}" shell pidof -s "${PKG}" || true)"
