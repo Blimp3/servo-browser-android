@@ -69,4 +69,19 @@ class AddressResolverTest {
         assertEquals("", AddressResolver.formatMinimalHost("about:blank"))
         assertEquals("m.youtube.com", AddressResolver.extractHost("https://m.youtube.com/watch?v=123"))
     }
+    @Test
+    fun showsOnlyTheNameOfALocalPage() {
+        val url = "file:///data/user/0/org.servobrowser.browser/cache/opened/storm%20preview.html"
+        assertEquals("storm preview.html", AddressResolver.formatMinimalHost(url))
+        assertEquals(url, AddressResolver.resolve(url).url)
+    }
+
+    @Test
+    fun namesALocalPageSoThatItStaysInItsFolderAndEndsWithHtml() {
+        assertEquals("storm.preview.html", AddressResolver.localPageName("storm.preview.htm"))
+        assertEquals("storm.html", AddressResolver.localPageName("../../databases/storm"))
+        assertEquals("page.html", AddressResolver.localPageName(null))
+        assertEquals("page.html", AddressResolver.localPageName(".html"))
+        assertEquals(85, AddressResolver.localPageName("x".repeat(400)).length)
+    }
 }

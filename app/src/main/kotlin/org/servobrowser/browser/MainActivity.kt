@@ -1,12 +1,15 @@
 package org.servobrowser.browser
 
+import android.content.ContentResolver
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -137,9 +140,13 @@ class MainActivity : ComponentActivity() {
 
     private fun handleIncomingIntent(intent: Intent?) {
         if (intent?.action == Intent.ACTION_VIEW) {
-            val uri = intent.dataString
-            if (!uri.isNullOrBlank()) {
-                viewModel.openExternalUrl(uri)
+            // A recreated activity gets its last intent again and would open the page twice.
+            setIntent(Intent())
+            val uri = intent.data ?: return
+            if (uri.scheme == ContentResolver.SCHEME_CONTENT) {
+                viewModel.openExternalDocument(uri)
+            } else {
+                viewModel.openExternalUrl(uri.toString())
             }
         }
     }
@@ -175,6 +182,9 @@ private fun BrowserRootScreen(
     val activeTab = state.activeTab
     val activeHost = AddressResolver.extractHost(activeTab?.url.orEmpty())
     val isSiteAllowed = activeHost.isNotBlank() && activeHost in state.siteAdblockAllowedHosts
+    val openFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.openDocument(uri, state.activeSessionMode)
+    }
     var pullProgress by remember { mutableFloatStateOf(0f) }
 
     Box(
@@ -333,6 +343,10 @@ private fun BrowserRootScreen(
                             onClearHistory = viewModel::clearHistory,
                             onOpenUrl = viewModel::navigateActiveTab,
                             onNewPrivateTab = { viewModel.openNewTab(SessionMode.PRIVATE) },
+                            onOpenFile = {
+                                viewModel.setSheet(ActiveSheet.NONE)
+                                openFile.launch(arrayOf("text/html"))
+                            },
                             onToggleFullscreen = viewModel::toggleFullscreen,
                             onOpenSettings = { viewModel.setSheet(ActiveSheet.SETTINGS) },
                             onOpenDevHud = { viewModel.setSheet(ActiveSheet.DEV_HUD) },

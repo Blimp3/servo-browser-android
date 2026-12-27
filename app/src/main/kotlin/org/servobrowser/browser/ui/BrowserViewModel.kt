@@ -1,9 +1,13 @@
 package org.servobrowser.browser.ui
 
 import android.app.Application
+import android.net.Uri
+import android.provider.OpenableColumns
 import android.view.Surface
+import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -11,6 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.servobrowser.api.AddressResolver
 import org.servobrowser.api.BookmarkEntry
 import org.servobrowser.api.EngineConnectionState
@@ -31,6 +36,7 @@ import org.servobrowser.browser.diagnostics.DiagnosticsFactory
 import org.servobrowser.browser.engine.EngineEventListener
 import org.servobrowser.browser.engine.EngineProcessController
 import java.io.File
+import java.util.UUID
 import java.util.concurrent.atomic.AtomicLong
 
 enum class ActiveSheet {
@@ -75,6 +81,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     private val preferences = BrowserPreferences(application)
     val diagnostics: DiagnosticsBridge = DiagnosticsFactory.create()
     private val tabIdGenerator = AtomicLong(1L)
+    private val openedPages = File(application.cacheDir, "opened")
 
     private val engineController = EngineProcessController(application.applicationContext, this)
 
@@ -92,6 +99,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     private var lastPrivateConfigDir: String = ""
 
     init {
+        openedPages.deleteRecursively()
         val initialSettings = _uiState.value.settings
         val firstTabId = tabIdGenerator.getAndIncrement()
         val firstTab = TabRecord(id = firstTabId, sessionMode = SessionMode.NORMAL)
@@ -173,12 +181,57 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun openExternalUrl(url: String) {
+        openInMode(modeForExternalPage(), url)
+    }
+
+    fun openExternalDocument(source: Uri) {
+        openDocument(source, modeForExternalPage())
+    }
+
+    // The engine process reads paths only, so a page of another app gets a copy in the cache.
+    fun openDocument(source: Uri, mode: SessionMode) {
+        viewModelScope.launch {
+            val folder = File(pagesOf(mode), UUID.randomUUID().toString())
+            withContext(Dispatchers.IO) {
+                runCatching { copyPage(source, folder) }.onFailure { folder.deleteRecursively() }
+            }.onSuccess {
+                openInMode(mode, Uri.fromFile(it).toString())
+            }.onFailure {
+                showMessage("Cannot open this file")
+            }
+        }
+    }
+
+    private fun modeForExternalPage(): SessionMode =
+        _uiState.value.activeTab?.takeIf { it.isNewTabPage }?.sessionMode ?: SessionMode.NORMAL
+
+    private fun openInMode(mode: SessionMode, url: String) {
         val active = _uiState.value.activeTab
-        if (active != null && active.isNewTabPage) {
+        if (active != null && active.isNewTabPage && active.sessionMode == mode) {
             navigateActiveTab(url)
         } else {
-            openNewTab(SessionMode.NORMAL, url)
+            openNewTab(mode, url)
         }
+    }
+
+    private fun copyPage(source: Uri, folder: File): File {
+        val resolver = getApplication<Application>().contentResolver
+        val name = resolver.query(source, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { if (it.moveToFirst()) it.getString(0) else null }
+        folder.mkdirs()
+        val copy = File(folder, AddressResolver.localPageName(name))
+        requireNotNull(resolver.openInputStream(source)).use { input ->
+            copy.outputStream().use { input.copyTo(it) }
+        }
+        return copy
+    }
+
+    private fun pagesOf(mode: SessionMode) = File(openedPages, mode.name)
+
+    private fun isOpenedPage(url: String) = url.startsWith(Uri.fromFile(openedPages).toString())
+
+    private fun showMessage(text: String) {
+        Toast.makeText(getApplication(), text, Toast.LENGTH_SHORT).show()
     }
 
     fun openNewTab(mode: SessionMode, initialUrl: String = "about:blank") {
@@ -237,7 +290,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         val remainingPrivate = remaining.count { it.sessionMode == SessionMode.PRIVATE }
 
         if (target.sessionMode == SessionMode.PRIVATE && remainingPrivate == 0) {
-            lastPrivateConfigDir = engineController.shutdownPrivateSession()
+            endPrivateSession()
         }
 
         if (remaining.isEmpty()) {
@@ -265,11 +318,16 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         engineController.setActiveTab(nextActive.sessionMode, nextActive.id)
     }
 
+    private fun endPrivateSession() {
+        lastPrivateConfigDir = engineController.shutdownPrivateSession()
+        pagesOf(SessionMode.PRIVATE).deleteRecursively()
+    }
+
     fun closeAllPrivateTabs() {
         val state = _uiState.value
         val privateIds = state.privateTabs.map { it.id }
         privateIds.forEach { engineController.destroyTab(SessionMode.PRIVATE, it) }
-        lastPrivateConfigDir = engineController.shutdownPrivateSession()
+        endPrivateSession()
 
         val remaining = state.normalTabs
         if (remaining.isEmpty()) {
@@ -363,6 +421,10 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     fun toggleBookmarkForActiveTab() {
         val tab = _uiState.value.activeTab ?: return
         if (tab.isNewTabPage) return
+        if (isOpenedPage(tab.url)) {
+            showMessage("A local page is a temporary copy and has no bookmark")
+            return
+        }
         database.toggleBookmark(tab.url, tab.title)
         _uiState.update { it.copy(bookmarks = database.getBookmarks()) }
     }
@@ -456,6 +518,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         if (_uiState.value.settings.clearHistoryOnExit) {
             clearHistory()
         }
+        openedPages.deleteRecursively()
     }
 
     override fun onConnectionChanged(mode: SessionMode, state: EngineConnectionState) {
@@ -477,7 +540,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     override fun onUrlChanged(mode: SessionMode, tabId: Long, url: String) {
         val displayUrl = if (url.equals("about:blank", ignoreCase = true)) "" else url
         updateTab(tabId) { it.copy(url = displayUrl) }
-        if (mode == SessionMode.NORMAL && displayUrl.isNotBlank()) {
+        if (mode == SessionMode.NORMAL && displayUrl.isNotBlank() && !isOpenedPage(displayUrl)) {
             val title = _uiState.value.tabs.firstOrNull { it.id == tabId }?.title.orEmpty()
             database.recordVisit(displayUrl, title)
             _uiState.update { it.copy(history = database.getHistory()) }

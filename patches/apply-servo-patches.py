@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply the two Servo v0.8.0 patches of Servo Browser idempotently."""
+"""Apply the three Servo v0.8.0 patches of Servo Browser idempotently."""
 import pathlib
 import sys
 
@@ -9,8 +9,8 @@ def patch_file(path: pathlib.Path, old: str, new: str, sentinel: str) -> None:
     if sentinel in text:
         print(f"already patched: {path}")
         return
-    if old not in text:
-        raise RuntimeError(f"Expected anchor not found in {path}:\n{old}")
+    if text.count(old) != 1:
+        raise RuntimeError(f"Expected one anchor, found {text.count(old)} in {path}:\n{old}")
     path.write_text(text.replace(old, new, 1), encoding="utf-8")
     print(f"patched: {path}")
 
@@ -255,6 +255,123 @@ pub(crate) fn load_script(head: &HTMLHeadElement, cx: &mut JSContext) {
 """
     userscripts_path.write_text(userscripts_new, encoding="utf-8")
     print(f"patched synchronous document-start: {userscripts_path}")
+
+    # Patch 3: WebGL 2 pages. Every sampler type, built-in vertex inputs, and a finished canvas buffer for the renderer.
+    webgl_path = root / "components/script/dom/webgl/webglrenderingcontext.rs"
+    patch_file(
+        webgl_path,
+        "fn has_invalid_blend_constants(arg1: u32, arg2: u32) -> bool {",
+        """/// The uniform types that hold a texture unit.
+fn is_sampler(type_: u32) -> bool {
+    matches!(
+        type_,
+        constants::SAMPLER_2D |
+            constants::SAMPLER_CUBE |
+            WebGL2RenderingContextConstants::SAMPLER_3D |
+            WebGL2RenderingContextConstants::SAMPLER_2D_ARRAY |
+            WebGL2RenderingContextConstants::SAMPLER_2D_SHADOW |
+            WebGL2RenderingContextConstants::SAMPLER_CUBE_SHADOW |
+            WebGL2RenderingContextConstants::SAMPLER_2D_ARRAY_SHADOW |
+            WebGL2RenderingContextConstants::INT_SAMPLER_2D |
+            WebGL2RenderingContextConstants::INT_SAMPLER_3D |
+            WebGL2RenderingContextConstants::INT_SAMPLER_CUBE |
+            WebGL2RenderingContextConstants::INT_SAMPLER_2D_ARRAY |
+            WebGL2RenderingContextConstants::UNSIGNED_INT_SAMPLER_2D |
+            WebGL2RenderingContextConstants::UNSIGNED_INT_SAMPLER_3D |
+            WebGL2RenderingContextConstants::UNSIGNED_INT_SAMPLER_CUBE |
+            WebGL2RenderingContextConstants::UNSIGNED_INT_SAMPLER_2D_ARRAY
+    )
+}
+
+fn has_invalid_blend_constants(arg1: u32, arg2: u32) -> bool {""",
+        "fn is_sampler(",
+    )
+    patch_file(
+        webgl_path,
+        """                constants::BOOL |
+                constants::INT |
+                constants::SAMPLER_2D |
+                WebGL2RenderingContextConstants::SAMPLER_2D_ARRAY |
+                WebGL2RenderingContextConstants::SAMPLER_3D |
+                constants::SAMPLER_CUBE => {},""",
+        """                constants::BOOL | constants::INT => {},
+                type_ if is_sampler(type_) => {},""",
+        "type_ if is_sampler(type_) => {},",
+    )
+    patch_file(
+        webgl_path,
+        """                constants::SAMPLER_2D |
+                constants::SAMPLER_CUBE |
+                WebGL2RenderingContextConstants::SAMPLER_2D_ARRAY |
+                WebGL2RenderingContextConstants::SAMPLER_3D => {
+                    for &v in val""",
+        """                type_ if is_sampler(type_) => {
+                    for &v in val""",
+        "type_ if is_sampler(type_) => {\n                    for &v in val",
+    )
+    patch_file(
+        webgl_path,
+        """                constants::SAMPLER_2D |
+                WebGL2RenderingContextConstants::SAMPLER_3D |
+                WebGL2RenderingContextConstants::SAMPLER_2D_ARRAY |
+                constants::SAMPLER_CUBE => {
+                    if val < 0""",
+        """                type_ if is_sampler(type_) => {
+                    if val < 0""",
+        "type_ if is_sampler(type_) => {\n                    if val < 0",
+    )
+    patch_file(
+        webgl_path,
+        """            constants::INT |
+            constants::SAMPLER_2D |
+            constants::SAMPLER_CUBE |
+            WebGL2RenderingContextConstants::SAMPLER_2D_ARRAY |
+            WebGL2RenderingContextConstants::SAMPLER_3D => {
+                rval.set(Int32Value""",
+        """            type_ if type_ == constants::INT || is_sampler(type_) => {
+                rval.set(Int32Value""",
+        "type_ == constants::INT || is_sampler(type_)",
+    )
+    patch_file(
+        root / "components/script/dom/webgl/webgl2renderingcontext.rs",
+        """            let attrib = handle_potential_webgl_error!(
+                self.base,
+                // TODO(#34300): remove unwrap
+                vao.get_vertex_attrib(prog_attrib.location.unwrap_or(u32::MAX))
+                    .ok_or(InvalidOperation),
+                return
+            );
+
+            // TODO(#34300): remove unwrap
+            let current_vertex_attrib = self.base.current_vertex_attribs()[prog_attrib
+                .location
+                .map(|l| l as usize)
+                .unwrap_or(usize::MAX)];""",
+        """            // Built-in inputs have no location and read no vertex attribute.
+            let Some(location) = prog_attrib.location else {
+                continue;
+            };
+            let Some(attrib) = vao.get_vertex_attrib(location) else {
+                return self.base.webgl_error(InvalidOperation);
+            };
+
+            let current_vertex_attrib = self.base.current_vertex_attribs()[location as usize];""",
+        "Built-in inputs have no location",
+    )
+    patch_file(
+        root / "components/webgl/webgl_thread.rs",
+        """            debug!("Swapping {:?}", context_id);
+            swap_chain""",
+        """            // The renderer samples this buffer from another GL context, and surfman only flushes it.
+            #[cfg(target_os = "android")]
+            unsafe {
+                data.gl.finish()
+            };
+
+            debug!("Swapping {:?}", context_id);
+            swap_chain""",
+        "data.gl.finish()",
+    )
 
 
 if __name__ == "__main__":

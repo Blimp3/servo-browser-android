@@ -64,10 +64,17 @@ object AddressResolver {
         return ResolvedAddress(defaultEngine.queryTemplate.replace("%s", encoded))
     }
 
+    // The engine takes the type of a local page from the end of its name.
+    fun localPageName(displayName: String?): String {
+        val base = displayName.orEmpty().substringAfterLast('/').substringBeforeLast('.').take(80)
+        return base.ifBlank { "page" } + ".html"
+    }
+
     fun formatMinimalHost(url: String): String {
         if (url.isBlank() || url == "about:blank") return ""
         return try {
             val uri = URI(url)
+            if (uri.scheme == "file") return uri.path.substringAfterLast('/')
             val host = uri.host ?: return url
             val cleanHost = host.removePrefix("www.")
             if (uri.port > 0 && uri.port != 80 && uri.port != 443) {
